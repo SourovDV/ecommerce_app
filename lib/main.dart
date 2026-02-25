@@ -28,7 +28,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   Future<UserCredential> googleSignIn()async{
     final googleSignIn = GoogleSignIn.instance;
-
     await googleSignIn.initialize(
       serverClientId: "323315037000-pv6vn2qikoirai039dm6me1vrkbvoes3.apps.googleusercontent.com",
     );
@@ -37,7 +36,7 @@ class _HomePageState extends State<HomePage> {
       if(googleUser == null){
         throw Exception("Google Sign In cancelled by user");
       }
-      final GoogleSignInAuthentication googleAuth = googleUser!.authentication;
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
       final credintial = GoogleAuthProvider.credential(
         idToken:googleAuth.idToken
       );
@@ -45,6 +44,22 @@ class _HomePageState extends State<HomePage> {
 
     }catch(e){
       throw Exception(e.toString());
+    }
+  }
+
+  Future<UserCredential> google()async{
+    final googleSignIn = GoogleSignIn.instance;
+    await googleSignIn.initialize(serverClientId: "323315037000-pv6vn2qikoirai039dm6me1vrkbvoes3.apps.googleusercontent.com");
+    try{
+      final GoogleSignInAccount? googleUser =await googleSignIn.authenticate();
+      if(googleUser == null){
+        throw Exception("Google Sign In cancelled by user");
+      }
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
+      return await FirebaseAuth.instance.signInWithCredential(credential);
+    }catch(e){
+      return  throw Exception(e.toString());
     }
   }
   @override
@@ -55,7 +70,7 @@ class _HomePageState extends State<HomePage> {
       body: Center(
         child: ElevatedButton(
           onPressed: ()async{
-            await googleSignIn();
+            await google();
             setState(() {
 
             });
